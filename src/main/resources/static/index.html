@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Contact Manager - Premium Digital Rolodex</title>
+    <!-- FontAwesome for Modern Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN for Analytics Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Dynamic Mesh Accent Glow Blobs (Landing Backgrounds) -->
+    <div class="mesh-glow-1"></div>
+    <div class="mesh-glow-2"></div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ==========================================================================
+         1. HERO / LANDING VIEW
+         ========================================================================== -->
+    <main id="landing-view" class="view-container active">
+        <div class="hero-logo">
+            <i class="fa-solid fa-compass-drafting"></i>
+            <span>SmartContact</span>
+        </div>
+        <h1 class="hero-title">Optimize, Organize, & Secure your <span>Contact Connections</span></h1>
+        <p class="hero-subtitle">An advanced digital cloud rolodex featuring glassmorphic designs, secure JWT authentication, paginated search, and real-time favoriting operations.</p>
+        <div class="hero-cta">
+            <button class="btn btn-primary" onclick="showAuthView(false)">
+                Get Started Free <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <button class="btn btn-secondary" onclick="scrollToFeatures()">
+                Learn More <i class="fa-solid fa-circle-info"></i>
+            </button>
+        </div>
+
+        <section id="features-section" class="hero-features">
+            <div class="feature-card glass-panel">
+                <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <h3>JWT Access Security</h3>
+                <p>Stateless token-based authorization built with Spring Security 6.x to protect connection details.</p>
+            </div>
+            <div class="feature-card glass-panel">
+                <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Fuzzy Search Engine</h3>
+                <p>Debounced dynamic JPA queries search contacts instantly by name, email, phone, or profession as you type.</p>
+            </div>
+            <div class="feature-card glass-panel">
+                <div class="feature-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <h3>Glassmorphic Design</h3>
+                <p>Vibrant gradients, dark mode, frosted card layouts, and micro-animations designed to captivate.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================================================
+         2. AUTHENTICATION VIEW (LOGIN & REGISTER PANEL)
+         ========================================================================== -->
+    <main id="auth-view" class="view-container">
+        <!-- Login Card -->
+        <div id="login-card" class="auth-card glass-panel">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Enter details to log in to your dashboard</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <input type="email" id="login-email" class="form-control" placeholder="Email Address" required>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="login-password" class="form-control" placeholder="Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <button type="submit" class="form-btn">Sign In <i class="fa-solid fa-right-to-bracket"></i></button>
+            </form>
+            <div class="auth-toggle">
+                Don't have an account? <span onclick="toggleAuthForms(true)">Register here</span>
+            </div>
+        </div>
+
+        <!-- Register Card -->
+        <div id="register-card" class="auth-card glass-panel" style="display: none;">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Onboard now to optimize your contact database</p>
+            </div>
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <input type="text" id="register-name" class="form-control" placeholder="Full Name" required>
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="form-group">
+                    <input type="email" id="register-email" class="form-control" placeholder="Email Address" required>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="form-group">
+                    <input type="password" id="register-password" class="form-control" placeholder="Password (Min. 6 chars)" minlength="6" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="form-group">
+                    <textarea id="register-bio" class="form-control" placeholder="Tell us about yourself (Bio)..." rows="3" style="padding-left: 1.2rem;"></textarea>
+                </div>
+                <button type="submit" class="form-btn">Sign Up <i class="fa-solid fa-user-plus"></i></button>
+            </form>
+            <div class="auth-toggle">
+                Already registered? <span onclick="toggleAuthForms(false)">Login here</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==========================================================================
+         3. MAIN APP SHELL (SIDEBAR & PANELS)
+         ========================================================================== -->
+    <main id="app-view" class="view-container">
+        <!-- Vertical Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header-row">
+                <div class="sidebar-logo">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <span>SmartContact</span>
+                </div>
+                <button class="sidebar-close-btn" onclick="toggleSidebar()" title="Close Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="menu-item active" onclick="switchSection('dashboard')">
+                    <i class="fa-solid fa-chart-pie"></i> Overview
+                </li>
+                <li class="menu-item" onclick="switchSection('add-contact')">
+                    <i class="fa-solid fa-user-plus"></i> Add Contact
+                </li>
+                <li class="menu-item" onclick="switchSection('all-contacts')">
+                    <i class="fa-solid fa-address-book"></i> All Contacts
+                </li>
+                <li class="menu-item" onclick="switchSection('trash-bin')">
+                    <i class="fa-solid fa-trash-can"></i> Trash Bin
+                </li>
+                <li class="menu-item" onclick="switchSection('profile')">
+                    <i class="fa-solid fa-id-card-clip"></i> My Profile
+                </li>
+            </ul>
+
+            <div class="sidebar-user">
+                <img id="user-avatar" src="" alt="User Avatar" class="sidebar-avatar">
+                <div class="sidebar-user-info">
+                    <div id="user-name" class="sidebar-user-name">Guest User</div>
+                    <div id="user-email" class="sidebar-user-email">guest@example.com</div>
+                </div>
+                <i class="fa-solid fa-right-from-bracket logout-btn" onclick="handleLogout()" title="Log out"></i>
+            </div>
+        </aside>
+
+        <!-- Main Body Workspace -->
+        <div class="main-content">
+            <header class="view-header">
+                <button class="menu-toggle-btn" onclick="toggleSidebar()" title="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="header-title">
+                    <h1 id="active-title">Workspace Dashboard</h1>
+                    <p id="active-desc">Welcome to your smart connection console.</p>
+                </div>
+                <button class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Color Themes">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </header>
+
+            <!-- 3A. OVERVIEW SECTION -->
+            <section id="dashboard-section" class="app-section active">
+                <div class="stats-container">
+                    <div class="stats-card glass-panel">
+                        <div class="stats-icon purple"><i class="fa-solid fa-address-book"></i></div>
+                        <div class="stats-info">
+                            <h3 id="stat-total">0</h3>
+                            <p>Total Connections</p>
+                        </div>
+                    </div>
+                    <div class="stats-card glass-panel">
+                        <div class="stats-icon blue"><i class="fa-solid fa-heart"></i></div>
+                        <div class="stats-info">
+                            <h3 id="stat-favorites">0</h3>
+                            <p>Favorites Starred</p>
+                        </div>
+                    </div>
+                    <div class="stats-card glass-panel">
+                        <div class="stats-icon green"><i class="fa-solid fa-trash-can"></i></div>
+                        <div class="stats-info">
+                            <h3 id="stat-trash">0</h3>
+                            <p>Trash Bin Count</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Charts Panel -->
+                <div class="charts-row">
+                    <div class="chart-card glass-panel">
+                        <h3><i class="fa-solid fa-chart-pie"></i> Category Distribution</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass-panel">
+                        <h3><i class="fa-solid fa-chart-column"></i> Top Occupations</h3>
+                        <div class="chart-wrapper">
+                            <canvas id="profession-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-actions" style="margin-top: 1.5rem;">
+                    <div class="dashboard-action-panel glass-panel">
+                        <h2>Speed Add Connections</h2>
+                        <p>Expand your rolodex instantly. Categorize contacts under Work, Personal, Family or Other labels to keep your workspace optimized.</p>
+                        <button class="btn btn-primary" onclick="switchSection('add-contact')">
+                            Add Contact Now <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                        <div class="dashboard-action-panel-bg">
+                            <i class="fa-solid fa-compass-drafting"></i>
+                        </div>
+                    </div>
+
+                    <div class="recent-favorites-panel glass-panel">
+                        <h3>Starred Contacts</h3>
+                        <div id="fav-contacts-list" class="fav-contacts-list">
+                            <!-- Injected Dynamically -->
+                            <div class="fav-contact-item" style="border:none; background:transparent; padding:0; justify-content:center; color:var(--text-secondary);">
+                                No favorites marked yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3B. ADD CONTACT SECTION -->
+            <section id="add-contact-section" class="app-section">
+                <div class="form-panel glass-panel">
+                    <div class="avatar-preview-container">
+                        <img id="add-avatar-preview" src="https://cdn.pixabay.com/photo/2020/07/01/12/58/icon-5359553_1280.png" alt="Avatar Preview" class="avatar-preview-img">
+                        <div class="avatar-preview-info">
+                            <p>Enter an avatar image URL in the form field below to dynamically load and display a custom profile image.</p>
+                        </div>
+                    </div>
+                    <form onsubmit="handleAddContact(event)" id="add-contact-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="add-name">Full Name *</label>
+                                <input type="text" id="add-name" class="form-control" style="padding-left:1.2rem;" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="add-nickname">Nickname</label>
+                                <input type="text" id="add-nickname" class="form-control" style="padding-left:1.2rem;" placeholder="Johnny">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="add-email">Email Address</label>
+                                <input type="email" id="add-email" class="form-control" style="padding-left:1.2rem;" placeholder="johndoe@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="add-phone">Phone Number *</label>
+                                <input type="tel" id="add-phone" class="form-control" style="padding-left:1.2rem;" placeholder="9876543210" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="add-work">Work / Profession</label>
+                                <input type="text" id="add-work" class="form-control" style="padding-left:1.2rem;" placeholder="Software Engineer">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="add-category">Category / Label</label>
+                                <select id="add-category" class="form-control" style="padding-left:1.2rem;">
+                                    <option value="WORK">Work</option>
+                                    <option value="PERSONAL">Personal</option>
+                                    <option value="FAMILY">Family</option>
+                                    <option value="OTHER" selected>Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-span-2">
+                                <label class="form-label" for="add-avatar">Avatar URL</label>
+                                <input type="url" id="add-avatar" class="form-control" style="padding-left:1.2rem;" placeholder="https://domain.com/photo.jpg" oninput="updateAvatarPreview('add')">
+                            </div>
+                            <div class="form-group form-span-2">
+                                <label class="form-label" for="add-address">Address</label>
+                                <textarea id="add-address" class="form-control" style="padding-left:1.2rem;" placeholder="Street Address, City, Zip" rows="2"></textarea>
+                            </div>
+                            <div class="form-group form-span-2">
+                                <label class="form-label" for="add-description">Description / Notes</label>
+                                <textarea id="add-description" class="form-control" style="padding-left:1.2rem;" placeholder="Write any specific notes or description here..." rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="fav-switch-group">
+                            <span class="switch-label">Mark as Favorite?</span>
+                            <label class="switch">
+                                <input type="checkbox" id="add-favorite">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="form-btn" style="max-width:200px; margin-top:2rem;">
+                            Save Contact <i class="fa-solid fa-floppy-disk"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 3C. EDIT CONTACT SECTION -->
+            <section id="edit-contact-section" class="app-section">
+                <div class="form-panel glass-panel">
+                    <div class="avatar-preview-container">
+                        <img id="edit-avatar-preview" src="" alt="Avatar Preview" class="avatar-preview-img">
+                        <div class="avatar-preview-info">
+                            <p>Edit contact profile information</p>
+                        </div>
+                    </div>
+                    <form onsubmit="handleEditContactSubmit(event)" id="edit-contact-form">
+                        <input type="hidden" id="edit-id">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="edit-name">Full Name *</label>
+                                <input type="text" id="edit-name" class="form-control" style="padding-left:1.2rem;" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="edit-nickname">Nickname</label>
+                                <input type="text" id="edit-nickname" class="form-control" style="padding-left:1.2rem;" placeholder="Johnny">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="edit-email">Email Address</label>
+                                <input type="email" id="edit-email" class="form-control" style="padding-left:1.2rem;" placeholder="johndoe@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="edit-phone">Phone Number *</label>
+                                <input type="tel" id="edit-phone" class="form-control" style="padding-left:1.2rem;" placeholder="9876543210" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="edit-work">Work / Profession</label>
+                                <input type="text" id="edit-work" class="form-control" style="padding-left:1.2rem;" placeholder="Software Engineer">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="edit-category">Category / Label</label>
+                                <select id="edit-category" class="form-control" style="padding-left:1.2rem;">
+                                    <option value="WORK">Work</option>
+                                    <option value="PERSONAL">Personal</option>
+                                    <option value="FAMILY">Family</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group form-span-2">
+                                <label class="form-label" for="edit-avatar">Avatar URL</label>
+                                <input type="url" id="edit-avatar" class="form-control" style="padding-left:1.2rem;" placeholder="https://domain.com/photo.jpg" oninput="updateAvatarPreview('edit')">
+                            </div>
+                            <div class="form-group form-span-2">
+                                <label class="form-label" for="edit-address">Address</label>
+                                <textarea id="edit-address" class="form-control" style="padding-left:1.2rem;" placeholder="Street Address, City, Zip" rows="2"></textarea>
+                            </div>
+                            <div class="form-group form-span-2">
+                                <label class="form-label" for="edit-description">Description / Notes</label>
+                                <textarea id="edit-description" class="form-control" style="padding-left:1.2rem;" placeholder="Write any specific notes or description here..." rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="fav-switch-group">
+                            <span class="switch-label">Mark as Favorite?</span>
+                            <label class="switch">
+                                <input type="checkbox" id="edit-favorite">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div style="display:flex; gap:1rem; margin-top:2rem;">
+                            <button type="submit" class="form-btn" style="max-width:200px; margin-top:0;">
+                                Save Changes <i class="fa-solid fa-floppy-disk"></i>
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="switchSection('all-contacts')">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 3D. ALL CONTACTS SECTION -->
+            <section id="all-contacts-section" class="app-section">
+                <!-- Category Tabs Filtering Row -->
+                <div class="category-tabs-container">
+                    <div class="category-tabs" id="directory-category-tabs">
+                        <button class="category-tab active" data-category="ALL" onclick="setCategoryFilter('ALL')">All</button>
+                        <button class="category-tab" data-category="WORK" onclick="setCategoryFilter('WORK')">Work</button>
+                        <button class="category-tab" data-category="PERSONAL" onclick="setCategoryFilter('PERSONAL')">Personal</button>
+                        <button class="category-tab" data-category="FAMILY" onclick="setCategoryFilter('FAMILY')">Family</button>
+                        <button class="category-tab" data-category="OTHER" onclick="setCategoryFilter('OTHER')">Other</button>
+                    </div>
+                    <button class="btn btn-secondary csv-export-btn" onclick="exportContactsToCSV()" title="Export contacts to CSV">
+                        <i class="fa-solid fa-file-csv"></i> Export CSV
+                    </button>
+                </div>
+
+                <div class="controls-bar">
+                    <div class="search-box glass-panel">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-input" class="form-control" placeholder="Search contacts by name, email, phone, or profession..." oninput="handleSearchInput(this.value)">
+                    </div>
+                    <div class="filter-box">
+                        <select id="filter-favorite" onchange="handleFavoriteFilter(this.value)">
+                            <option value="all">All Statuses</option>
+                            <option value="favorite">Only Starred</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="contacts-grid" class="contacts-grid">
+                    <!-- Injected Dynamically -->
+                </div>
+
+                <div class="pagination">
+                    <button id="prev-page-btn" class="page-btn" onclick="changePage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="page-display" class="page-info">Page 1 of 1</span>
+                    <button id="next-page-btn" class="page-btn" onclick="changePage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </section>
+
+            <!-- 3E. TRASH BIN SECTION -->
+            <section id="trash-bin-section" class="app-section">
+                <div class="trash-warning glass-panel">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <div>
+                        <strong>Soft Deleted Archive</strong>
+                        <p>Contacts deleted from your active rolodex are kept here. You can restore them back, or purge them permanently.</p>
+                    </div>
+                </div>
+
+                <div id="trash-grid" class="contacts-grid">
+                    <!-- Injected Dynamically -->
+                </div>
+
+                <div class="pagination" id="trash-pagination-container">
+                    <button id="trash-prev-page-btn" class="page-btn" onclick="changeTrashPage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="trash-page-display" class="page-info">Page 1 of 1</span>
+                    <button id="trash-next-page-btn" class="page-btn" onclick="changeTrashPage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </section>
+
+            <!-- 3F. USER PROFILE SECTION -->
+            <section id="profile-section" class="app-section">
+                <div class="profile-container">
+                    <div class="profile-card-left glass-panel">
+                        <img id="profile-avatar-display" src="" alt="Profile Large" class="profile-avatar-large">
+                        <h2 id="profile-name-display">Active User</h2>
+                        <span id="profile-role" class="card-nickname" style="font-size:1rem; font-weight:700;">USER REGISTERED</span>
+                        <p id="profile-bio-display" class="profile-bio">This is the user bio section.</p>
+                    </div>
+                    <div class="profile-card-right glass-panel">
+                        <div class="profile-field">
+                            <div class="profile-field-label">FULL NAME</div>
+                            <div id="profile-full-name" class="profile-field-value">-</div>
+                        </div>
+                        <div class="profile-field">
+                            <div class="profile-field-label">EMAIL ADDRESS</div>
+                            <div id="profile-email-addr" class="profile-field-value">-</div>
+                        </div>
+                        <div class="profile-field">
+                            <div class="profile-field-label">ACCOUNT STATUS</div>
+                            <div class="profile-field-value" style="color:var(--success); display:flex; align-items:center; gap:0.5rem;">
+                                <i class="fa-solid fa-circle-check"></i> Activated & Secure
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==========================================================================
+         4. CONTACT DETAIL VIEW MODAL
+         ========================================================================== -->
+    <div id="detail-modal" class="modal-overlay" onclick="closeDetailModal(event)">
+        <div class="modal-content glass-panel" onclick="event.stopPropagation()">
+            <i class="fa-solid fa-circle-xmark modal-close-btn" onclick="closeDetailModal(null)"></i>
+            <div class="detail-header-row">
+                <div class="detail-header">
+                    <img id="modal-avatar" src="" alt="Contact Detail Avatar" class="detail-avatar">
+                    <div id="modal-name" class="detail-name">-</div>
+                    <div id="modal-nickname" class="detail-nickname">-</div>
+                    <span id="modal-category" class="category-badge">-</span>
+                </div>
+            </div>
+            
+            <div class="modal-body-split">
+                <div class="detail-body">
+                    <div class="detail-item">
+                        <div class="detail-item-icon"><i class="fa-solid fa-envelope"></i></div>
+                        <div class="detail-item-content">
+                            <h4>Email Address</h4>
+                            <p id="modal-email">-</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-icon"><i class="fa-solid fa-phone"></i></div>
+                        <div class="detail-item-content">
+                            <h4>Phone Number</h4>
+                            <p id="modal-phone">-</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-icon"><i class="fa-solid fa-briefcase"></i></div>
+                        <div class="detail-item-content">
+                            <h4>Profession / Role</h4>
+                            <p id="modal-work">-</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-icon"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="detail-item-content">
+                            <h4>Location Address</h4>
+                            <p id="modal-address">-</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-item-icon"><i class="fa-solid fa-align-left"></i></div>
+                        <div class="detail-item-content">
+                            <h4>Notes & Description</h4>
+                            <p id="modal-description">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Timeline Section inside Detail Modal -->
+                <div class="detail-notes-timeline">
+                    <h3><i class="fa-regular fa-comment-dots"></i> Timeline & Interaction Logs</h3>
+                    
+                    <div class="note-input-row">
+                        <input type="text" id="modal-new-note" class="form-control note-textbox" placeholder="Add meeting/call summary log...">
+                        <button class="btn btn-primary" onclick="addContactNote()" style="padding: 0.5rem 1rem;"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+
+                    <div id="modal-notes-list" class="notes-timeline-container">
+                        <!-- Notes List Injected Dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App Router & Controller logic -->
+    <script src="app.js"></script>
+</body>
+</html>
